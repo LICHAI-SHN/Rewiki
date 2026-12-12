@@ -1,0 +1,23 @@
+extends: default
+configuration:
+  pageTitle: Rewiki 示例库
+  locale: zh-CN
+  enablePopovers: true
+  analytics: null
+  ignorePatterns:
+    - "**/README.md"
+    - README.md
+    - "**/*.csv"
+  theme:
+    fontOrigin: local
+    typography:
+      header: system-ui
+      body: system-ui
+      code: ui-monospace
+plugins:
+  - source: "@quartz-community/article-title"
+    enabled: false
+  - source: "@quartz-community/og-image"
+    enabled: false
+  - source: "@quartz-community/cname"
+    enabled: false

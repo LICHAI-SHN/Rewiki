@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="210" viewBox="0 0 860 210" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1.5 8 5 1 8.5" fill="none" stroke="#9198a1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="1" y="31" width="478" height="148" rx="14" fill="#151b23" stroke="#3d444d"/>
+<text x="24" y="62" font-size="15" font-weight="600" fill="#f0f6fc" text-anchor="start">论断库</text>
+<text x="76" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start">两种库共用</text>
+<rect x="24" y="88" width="100" height="56" rx="10" fill="#0d1117" stroke="#3d444d"/>
+<text x="74" y="122" font-size="17" font-weight="600" fill="#f0f6fc" text-anchor="middle">原稿</text>
+<rect x="190" y="88" width="100" height="56" rx="10" fill="#0d1117" stroke="#3d444d"/>
+<text x="240" y="122" font-size="17" font-weight="600" fill="#f0f6fc" text-anchor="middle">整理稿</text>
+<rect x="356" y="88" width="100" height="56" rx="10" fill="#0d1117" stroke="#3d444d"/>
+<text x="406" y="122" font-size="17" font-weight="600" fill="#f0f6fc" text-anchor="middle">论断</text>
+<path d="M128 116H184" fill="none" stroke="#9198a1" stroke-width="1.5" marker-end="url(#m)"/>
+<text x="156" y="104" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle">/digest</text>
+<path d="M294 116H350" fill="none" stroke="#9198a1" stroke-width="1.5" marker-end="url(#m)"/>
+<text x="322" y="104" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle">/ingest</text>
+<rect x="640" y="12" width="219" height="76" rx="12" fill="#121d2f" stroke="#4493f8"/>
+<text x="749" y="45" font-size="18" font-weight="600" fill="#4493f8" text-anchor="middle">主干库</text>
+<text x="749" y="69" font-size="14" font-weight="400" fill="#f0f6fc" text-anchor="middle">一个来源一组图</text>
+<rect x="640" y="122" width="219" height="76" rx="12" fill="#12261e" stroke="#3fb950"/>
+<text x="749" y="155" font-size="18" font-weight="600" fill="#3fb950" text-anchor="middle">增量库</text>
+<text x="749" y="179" font-size="14" font-weight="400" fill="#f0f6fc" text-anchor="middle">一件事一组图</text>
+<path d="M480 105H520Q540 105 540 85V70Q540 50 560 50H634" fill="none" stroke="#9198a1" stroke-width="1.5" marker-end="url(#m)"/>
+<path d="M480 105H520Q540 105 540 125V140Q540 160 560 160H634" fill="none" stroke="#9198a1" stroke-width="1.5" marker-end="url(#m)"/>
+<text x="592" y="40" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle">单一来源</text>
+<text x="592" y="180" font-size="13" font-weight="400" fill="#9198a1" text-anchor="middle">全部论断</text>
+</svg>

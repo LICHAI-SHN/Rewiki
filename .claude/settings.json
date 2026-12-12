@@ -1,0 +1,12 @@
+{
+  "skipDangerousModePermissionPrompt": false,
+  "theme": "auto",
+  "skipAutoPermissionPrompt": false,
+  "permissions": {
+    "defaultMode": "default"
+  },
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
+  "teammateMode": "in-process"
+}

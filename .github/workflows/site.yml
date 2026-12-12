@@ -1,0 +1,42 @@
+name: site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 准备站点内容
+        run: |
+          mkdir -p _site_content
+          cp -r examples/. _site_content/
+          cp site/index.md _site_content/index.md
+      - uses: quartz-community/action@v1
+        with:
+          directory: _site_content
+          config: site/quartz.config.yaml
+          quartz-version: 5.5.0
+          base-url: lichai-shn.github.io/Rewiki
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

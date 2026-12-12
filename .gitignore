@@ -1,0 +1,22 @@
+# Claude Code 的本机设置和会话产物
+.claude/settings.local.json
+.claude/worktrees/
+.claude/staging/
+.claude/experiments/
+.claude/scripts/lint_report.md
+.claude/scripts/lint_result.json
+
+# 原始素材只读不改，靠文件夹本身保存，不进 git；只留一个空文件夹
+论断库/sources/*
+!论断库/sources/.gitkeep
+
+# Exam 的记录和页面是私人数据
+exams/
+
+# Python 和系统
+__pycache__/
+.pytest_cache/
+*.bak
+Thumbs.db
+.DS_Store
+Desktop.ini

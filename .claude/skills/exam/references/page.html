@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam</title>
+<style>
+:root {
+  --bg: #f7f6f2; --card: #ffffff; --text: #22211e; --muted: #68655d; --line: #dedbd2;
+  --accent: #2f5d50; --on-accent: #ffffff; --soft: #eeece5;
+  --ok: #2f6b4a; --part: #80590c; --bad: #9c3a2e; --none: #68655d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1a18; --card: #25241f; --text: #ece9e1; --muted: #a8a498; --line: #3a3832;
+    --accent: #8accb5; --on-accent: #14201c; --soft: #2f2e28;
+    --ok: #8accb5; --part: #dcb765; --bad: #eb9c91; --none: #a8a498;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.75 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 32px 16px 120px; }
+h1 { font-size: 24px; line-height: 1.4; margin: 0 0 8px; }
+h2 { font-size: 18px; margin: 36px 0 12px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); font-size: 14px; }
+.intro { white-space: pre-wrap; margin-top: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 16px 0; }
+.qid { font-size: 13px; font-weight: 600; color: var(--muted); }
+.qtext { font-weight: 600; white-space: pre-wrap; margin: 4px 0 8px; }
+.note { white-space: pre-wrap; font-size: 15px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 12px; margin: 0 0 12px; }
+textarea { width: 100%; min-height: 9em; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; resize: vertical; }
+textarea:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+textarea:disabled, button:disabled { opacity: .55; cursor: default; }
+.skip { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; color: var(--muted); cursor: pointer; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); }
+.bar-in { max-width: 720px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+button { font: inherit; padding: 8px 18px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; flex: none; }
+.opts { display: grid; gap: 8px; margin: 12px 0; }
+.opts button { text-align: left; background: transparent; color: var(--text); border-color: var(--line); }
+.opts button:hover { border-color: var(--accent); }
+.sure { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sure button { background: transparent; color: var(--accent); border-color: var(--line); padding: 6px 12px; }
+.count { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.pick { display: flex; align-items: baseline; gap: 8px; margin: 6px 0; cursor: pointer; }
+.right { color: var(--ok); font-weight: 600; } .wrong { color: var(--bad); font-weight: 600; }
+button.plain, a.plain { background: transparent; color: var(--accent); border: 1px solid var(--line); padding: 8px 14px; border-radius: 8px; text-decoration: none; display: inline-block; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+#result textarea { min-height: 14em; font-size: 14px; }
+ul { margin: 0; padding-left: 20px; }
+li { margin: 6px 0; }
+.next { background: var(--soft); border-radius: 10px; padding: 14px 16px; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; padding: 12px 16px; }
+summary { cursor: pointer; font-weight: 600; }
+.pill { display: inline-block; font-size: 13px; font-weight: 600; padding: 0 8px; border: 1px solid currentColor; border-radius: 999px; margin-right: 8px; }
+.s-能调用 { color: var(--ok); } .s-部分 { color: var(--part); } .s-用错 { color: var(--bad); } .s-未观察 { color: var(--none); }
+.field { margin-top: 10px; }
+.field b { display: block; font-size: 13px; color: var(--muted); font-weight: 600; }
+.field span { white-space: pre-wrap; word-break: break-word; }
+blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--line); white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script id="data" type="application/json">__EXAM_DATA__</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const app = document.getElementById('app');
+document.title = DATA.title;
+
+function el(tag, props, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') node.className = v;
+    else if (k === 'text') node.textContent = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  node.append(...kids.filter(Boolean));
+  return node;
+}
+
+function field(label, value, quote) {
+  if (!value) return null;
+  return el('div', { class: 'field' }, el('b', { text: label }), el(quote ? 'blockquote' : 'span', { text: value }));
+}
+
+const SNAP_SECONDS = 20;
+
+// 直觉对照：点开 → 快答和把握 → 慢答 → 答案。fast 是快答选的第几个，-1 是超时没选
+function snapState(s) {
+  return {
+    skip: !!s.skip, start: s.start || 0, fast: Number.isInteger(s.fast) ? s.fast : null, ms: s.ms || 0,
+    sure: s.sure || 0, slow: Number.isInteger(s.slow) ? s.slow : null, text: s.text || '', shown: !!s.shown,
+  };
+}
+
+function snapCard(q, s, save) {
+  const box = el('section', { class: 'card', tabindex: '-1' });
+  const limit = SNAP_SECONDS * 1000;
+  let timer = null;
+
+  function go(byUser) {
+    save();
+    draw();
+    if (byUser) box.focus({ preventScroll: true });
+  }
+
+  function lock(choice) {
+    const used = Date.now() - s.start;
+    s.fast = used < limit ? choice : -1;
+    s.ms = Math.min(used, limit);
+    go(true);
+  }
+
+  function verdict(n) {
+    if (n === null) return el('span', { text: '没选' });
+    if (n < 0) return el('span', { text: '超时没选' });
+    const ok = n === q.answer;
+    return el('span', null, q.options[n] + '　', el('span', { class: ok ? 'right' : 'wrong', text: ok ? '对' : '错' }));
+  }
+
+  function closed() {
+    const check = el('input', { type: 'checkbox', onchange: e => { s.skip = e.target.checked; go(false); } });
+    check.checked = s.skip;
+    const open = el('button', { type: 'button', text: '点开这题，' + SNAP_SECONDS + ' 秒内选', onclick: () => { s.start = Date.now(); go(true); } });
+    open.disabled = s.skip;
+    return [el('div', { class: 'actions' }, open), el('label', { class: 'skip' }, check, '这题跳过')];
+  }
+
+  function fast() {
+    const count = el('span', { class: 'count', role: 'timer' });
+    const tick = () => {
+      const left = limit - (Date.now() - s.start);
+      if (left <= 0) { clearInterval(timer); s.fast = -1; s.ms = limit; go(false); return; }
+      count.textContent = '还剩 ' + Math.ceil(left / 1000) + ' 秒';
+    };
+    timer = setInterval(tick, 200);
+    count.textContent = '还剩 ' + Math.max(0, Math.ceil((limit - (Date.now() - s.start)) / 1000)) + ' 秒';
+    return [count, el('div', { class: 'opts' }, ...q.options.map((o, i) => el('button', { type: 'button', text: o, onclick: () => lock(i) })))];
+  }
+
+  function sure() {
+    const buttons = [];
+    for (let n = 1; n <= 10; n++) buttons.push(el('button', { type: 'button', text: n + ' 成', onclick: () => { s.sure = n; go(true); } }));
+    return [el('p', { text: '刚才选这个，有几成把握？' }), el('div', { class: 'sure' }, ...buttons)];
+  }
+
+  function slow() {
+    const area = el('textarea', { 'aria-label': q.id + ' 的理由', placeholder: '靠哪一点判断的，直接写', oninput: e => { s.text = e.target.value; save(); } });
+    area.value = s.text;
+    const picks = q.options.map((o, i) => {
+      const radio = el('input', { type: 'radio', name: 'slow-' + q.id, onchange: () => { s.slow = i; save(); } });
+      radio.checked = s.slow === i;
+      return el('label', { class: 'pick' }, radio, el('span', { text: o }));
+    });
+    const tip = el('span', { class: 'muted', role: 'status' });
+    const show = () => {
+      if (s.slow === null || !s.text.trim()) { tip.textContent = '先写一句为什么，再选一个。'; return; }
+      s.shown = true;
+      go(true);
+    };
+    return [
+      el('p', { text: '现在不限时。先写为什么，再选一次，可以改主意。' }), area,
+      el('div', { role: 'radiogroup', 'aria-label': q.id + ' 再选一次' }, ...picks),
+      el('div', { class: 'actions' },
+        el('button', { type: 'button', text: '看答案', onclick: show }),
+        el('button', { class: 'plain', type: 'button', text: '不想了，直接看', onclick: () => { s.shown = true; go(true); } })),
+      tip];
+  }
+
+  function answer() {
+    const row = (label, node) => el('div', { class: 'field' }, el('b', { text: label }), node);
+    return [
+      row('快答', verdict(s.fast)), row('慢答', verdict(s.slow)), field('理由', s.text, true),
+      row('答案', el('span', { class: 'right', text: q.options[q.answer] })),
+      field('为什么', q.why), field('管用的细节', q.useful), field('带偏人的细节', q.lure), field('回源', q.source)];
+  }
+
+  function draw() {
+    clearInterval(timer);
+    const kids = [el('div', { class: 'qid', text: q.id })];
+    if (!s.start) kids.push(...closed());
+    else {
+      kids.push(el('div', { class: 'qtext', text: q.text }));
+      if (q.note) kids.push(el('div', { class: 'note', text: q.note }));
+      if (s.fast === null) kids.push(...fast());
+      else if (s.fast >= 0 && !s.sure) kids.push(...sure());
+      else if (!s.shown) kids.push(...slow());
+      else kids.push(...answer());
+    }
+    box.replaceChildren(...kids.filter(Boolean));
+  }
+
+  draw();
+  return box;
+}
+
+function snapLines(q, s) {
+  if (!s.start) return ['（未作答）', ''];
+  const pick = n => n === null ? '没选' : n < 0 ? '超时没选' : q.options[n] + (s.shown ? (n === q.answer ? '（对）' : '（错）') : '');
+  const lines = [
+    '- 快答：' + pick(s.fast) + (s.fast !== null && s.fast >= 0 ? '，' + (s.ms / 1000).toFixed(1) + ' 秒，' + (s.sure ? s.sure + ' 成把握' : '没写把握') : ''),
+    '- 慢答：' + pick(s.slow)];
+  if (s.shown) lines.push('- 答案：' + q.options[q.answer]);
+  lines.push('- 理由：', '', s.text.trim() ? s.text : '（没写）', '');
+  return lines;
+}
+
+function renderRound() {
+  const key = 'exam:' + DATA.id;
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+  const isSnap = q => q.type === 'snap';
+  const state = DATA.questions.map(q => isSnap(q) ? snapState(saved[q.id] || {}) : { text: (saved[q.id] || {}).text || '', skip: !!(saved[q.id] || {}).skip });
+
+  const status = el('span', { class: 'muted', role: 'status' });
+  function refresh(storeIt) {
+    const done = state.filter((s, i) => !s.skip && (isSnap(DATA.questions[i]) ? s.shown : s.text.trim())).length;
+    const skipped = state.filter(s => s.skip).length;
+    let note = '已答 ' + done + '／' + state.length + (skipped ? '，跳过 ' + skipped : '');
+    if (storeIt) {
+      try {
+        const data = {};
+        DATA.questions.forEach((q, i) => { data[q.id] = state[i]; });
+        localStorage.setItem(key, JSON.stringify(data));
+        note += ' · 草稿已存在这个浏览器';
+      } catch (e) {
+        note += ' · 这个浏览器存不了草稿，完成前别关页面';
+      }
+    }
+    status.textContent = note;
+  }
+
+  app.append(el('h1', { text: DATA.title }));
+  if (DATA.intro) app.append(el('p', { class: 'intro', text: DATA.intro }));
+
+  DATA.questions.forEach((q, i) => {
+    if (isSnap(q)) { app.append(snapCard(q, state[i], () => refresh(true))); return; }
+    const box = el('textarea', { 'aria-label': q.id + ' 的回答', placeholder: '直接写，想到哪写到哪', oninput: e => { state[i].text = e.target.value; refresh(true); } });
+    box.value = state[i].text;
+    box.disabled = state[i].skip;
+    const check = el('input', { type: 'checkbox', onchange: e => { state[i].skip = e.target.checked; box.disabled = e.target.checked; refresh(true); } });
+    check.checked = state[i].skip;
+    app.append(el('section', { class: 'card' },
+      el('div', { class: 'qid', text: q.id }),
+      el('div', { class: 'qtext', text: q.text }),
+      q.note ? el('div', { class: 'note', text: q.note }) : null,
+      box,
+      el('label', { class: 'skip' }, check, '这题跳过')));
+  });
+
+  const result = el('section', { id: 'result' });
+  app.append(result);
+
+  function markdown() {
+    const lines = ['## ' + DATA.title + '回答', ''];
+    DATA.questions.forEach((q, i) => {
+      // 没点开的直觉对照题不露题面，留着还能考
+      const unseen = isSnap(q) && !state[i].start;
+      lines.push('### ' + q.id + ' ' + (unseen ? '（没点开）' : q.text.replace(/\s*\n\s*/g, ' ')), '');
+      if (isSnap(q) && !state[i].skip) { lines.push(...snapLines(q, state[i])); return; }
+      lines.push(state[i].skip ? '（跳过）' : (state[i].text.trim() ? state[i].text : '（未作答）'), '');
+    });
+    return lines.join('\n');
+  }
+
+  async function finish() {
+    const text = markdown();
+    const area = el('textarea', { readonly: '', 'aria-label': '整理好的回答' });
+    area.value = text;
+    const tip = el('p', { class: 'muted', role: 'status' });
+    let copied = false;
+    try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {
+      area.select();
+      try { copied = document.execCommand('copy'); } catch (e2) {}
+    }
+    tip.textContent = copied ? '已复制，贴回 Claude Code 就可以。' : '没能自动复制，请选中下面的文字手动复制，贴回 Claude Code。';
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }));
+    result.replaceChildren(el('h2', { text: '本轮回答' }), tip, area,
+      el('div', { class: 'actions' },
+        el('button', { class: 'plain', type: 'button', text: '再复制一次', onclick: () => { area.select(); document.execCommand('copy'); } }),
+        el('a', { class: 'plain', href: url, download: DATA.id + '.md', text: '下载 Markdown' })));
+    result.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  app.append(el('div', { class: 'bar' }, el('div', { class: 'bar-in' }, status, el('button', { type: 'button', text: '完成本轮', onclick: finish }))));
+  refresh(false);
+}
+
+function list(items, empty) {
+  if (!items || !items.length) return el('p', { class: 'muted', text: empty });
+  return el('ul', null, ...items.map(t => el('li', { text: t })));
+}
+
+function renderReport() {
+  const meta = [DATA.date, DATA.goal].filter(Boolean).join(' · ');
+  app.append(el('h1', { text: DATA.title }));
+  if (meta) app.append(el('p', { class: 'muted', text: meta }));
+
+  app.append(el('h2', { text: '这次' }));
+  app.append(el('section', { class: 'card' }, el('div', { class: 'qid', text: '已经能调用' }), list(DATA.ready, '这次没有观察到')));
+  app.append(el('section', { class: 'card' }, el('div', { class: 'qid', text: '主要断裂' }), list(DATA.gaps, '本次未发现可确认的 Gap')));
+  app.append(el('section', { class: 'next' }, el('div', { class: 'qid', text: '下次只做这一件事' }), el('div', { text: DATA.next })));
+
+  app.append(el('h2', { text: '关键关系' }));
+  (DATA.relations || []).forEach(r => {
+    app.append(el('details', null,
+      el('summary', null, el('span', { class: 'pill s-' + r.status, text: r.status }), r.name),
+      field('你的原话', r.quote, true),
+      field('缺什么', r.missing),
+      field('条件与边界', r.boundary),
+      field('知识状态', r.knowledge),
+      field('回源', r.source)));
+  });
+
+  if (DATA.candidates && DATA.candidates.length) {
+    app.append(el('h2', { text: '候选卡' }));
+    DATA.candidates.forEach(c => app.append(el('section', { class: 'card' },
+      el('div', { class: 'qtext', text: c.front }),
+      field('决定', c.decision))));
+  }
+}
+
+if (DATA.kind === 'report') renderReport(); else renderRound();
+</script>
+</body>
+</html>
